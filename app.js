@@ -53,34 +53,80 @@ function render(){
   SHOWN=rows.slice(0,st.limit);
   $('#list').innerHTML=SHOWN.length?SHOWN.map(card).join(''):'<div class="empty">'+(st.fav&&!Object.keys(FAV).length?'還沒有我的最愛。按單位右上角的星號就會加進來，存在這支手機或這台電腦的瀏覽器裡。':'找不到符合的單位。試試少一個條件，或按「清除篩選」。')+'</div>';
   $('#more').parentNode.style.display=rows.length>st.limit?'flex':'none';$('#more').textContent='顯示更多（還有 '+(rows.length-st.limit)+' 個）';
-  CUR=rows}
+  CUR=rows;mapSync()}
+
+// ===== 台灣地圖 =====
+var M=window.TWMAP,svgEl=$('#twmap'),NS='http://www.w3.org/2000/svg',FULL=M?[0,0,M.w,M.h]:[0,0,1,1],VB=FULL.slice(),raf=0,gT,gTL,MAPC={};
+var LOFF={'基隆市':[46,-16],'新竹市':[-40,-4],'嘉義市':[-46,8],'新北市':[62,74],'臺北市':[-6,4],'嘉義縣':[40,26],'新竹縣':[20,10],'桃園市':[-8,-6]};
+function nz(s){return String(s).replace(/臺/g,'台')}
+function mk(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e}
+function fit(){var w=svgEl.clientWidth||600,h=svgEl.clientHeight||600;svgEl.style.setProperty('--u',Math.max(VB[2]/w,VB[3]/h).toFixed(4))}
+function setVB(v){VB=v;svgEl.setAttribute('viewBox',v.map(function(x){return x.toFixed(1)}).join(' '));fit()}
+function zoomTo(v,ms){cancelAnimationFrame(raf);var f=VB.slice(),t0=null,red=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;if(red||!ms){setVB(v);return}
+  (function step(t){if(t0===null)t0=t;var k=Math.min(1,(t-t0)/ms),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;setVB(f.map(function(x,i){return x+(v[i]-x)*e}));if(k<1)raf=requestAnimationFrame(step)})(performance.now());raf=requestAnimationFrame(function s2(t){})}
+function pad(b,r){var w=b[2]-b[0],h=b[3]-b[1],p=Math.max(w,h)*r+8;return[b[0]-p,b[1]-p-14,w+2*p,h+2*p+14]}
+function tip(e,html){var t=$('#mapTip'),r=svgEl.parentNode.getBoundingClientRect();t.innerHTML=html;t.hidden=false;t.style.left=(e.clientX-r.left)+'px';t.style.top=(e.clientY-r.top)+'px'}
+function buildMap(){if(!M)return;
+  M.insets.forEach(function(i){svgEl.appendChild(mk('rect',{class:'ins','data-c':i.n,x:i.b[0],y:i.b[1],width:i.b[2]-i.b[0],height:i.b[3]-i.b[1],rx:10,tabindex:0,role:'button','aria-label':i.n}))});
+  var gC=mk('g',{});svgEl.appendChild(gC);gT=mk('g',{});svgEl.appendChild(gT);var gL=mk('g',{});svgEl.appendChild(gL);gTL=mk('g',{});svgEl.appendChild(gTL);
+  M.counties.forEach(function(c){MAPC[c.n]=c;var has=!!CM[c.n],isl=M.insets.some(function(i){return i.n===c.n}),p=mk('path',{class:'cty'+(isl?' isl':''),d:c.d,'data-c':c.n,tabindex:has?0:-1,role:'button','aria-label':c.n+(has?'，'+CM[c.n].c+' 個單位':'')});gC.appendChild(p);
+    var ins=M.insets.filter(function(i){return i.n===c.n})[0],o=LOFF[c.n]||[0,0],t=mk('text',{class:'cl',x:ins?(ins.b[0]+ins.b[2])/2:c.c[0]+o[0],y:ins?ins.b[1]+18:c.c[1]+o[1]});t.textContent=c.n;gL.appendChild(t)});
+  svgEl.addEventListener('click',function(e){var p=e.target.closest('path,rect');if(!p)return;if(p.dataset.c){if(CM[p.dataset.c])show(p.dataset.c)}else if(p.dataset.t!=null)pickTown(p.dataset.t)});
+  svgEl.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;var p=e.target.closest('path,rect');if(!p)return;e.preventDefault();p.dispatchEvent(new MouseEvent('click',{bubbles:true}))});
+  svgEl.addEventListener('pointermove',function(e){var p=e.target.closest('path,rect');if(!p||e.pointerType==='touch'){$('#mapTip').hidden=true;return}
+    if(p.dataset.c){var c=CM[p.dataset.c];tip(e,esc(p.dataset.c)+(c?'<small>'+c.c.toLocaleString()+' 個單位</small>':''))}else tip(e,esc(p.dataset.t)+'<small>'+p.dataset.n+' 個單位</small>')});
+  svgEl.addEventListener('pointerleave',function(){$('#mapTip').hidden=true});
+  window.addEventListener('resize',fit);fit()}
+function townKey(t){for(var i=0;i<TOWNS.length;i++)if(nz(TOWNS[i])===nz(t))return TOWNS[i];return t}
+function pickTown(t){var k=townKey(t);st.town=st.town===k?'':k;st.fav=false;re();var a=$('#app');if(st.town&&a.getBoundingClientRect().top>innerHeight*0.75)a.scrollIntoView({behavior:'smooth',block:'start'})}
+function mapHome(){if(!M)return;svgEl.classList.remove('zoom');gT.innerHTML='';gTL.innerHTML='';[].forEach.call(svgEl.querySelectorAll('.cty.sel'),function(p){p.classList.remove('sel')});
+  $('#mapBack').hidden=true;$('#mapTitle').textContent='點地圖選縣市';$('#mapSub').textContent='';zoomTo(FULL,700)}
+function mapCounty(name){if(!M||!MAPC[name])return;svgEl.classList.add('zoom');gT.innerHTML='';gTL.innerHTML='';
+  [].forEach.call(svgEl.querySelectorAll('.cty'),function(p){p.classList.toggle('sel',p.dataset.c===name)});
+  $('#mapBack').hidden=false;$('#mapTitle').textContent=name;$('#mapSub').textContent='點鄉鎮市區可以篩選';
+  setTimeout(function(){fit();zoomTo(cview(name),900)},30)}
+function cview(name){var i=M.insets.filter(function(x){return x.n===name})[0];return pad(MAPC[name].b,i?.16:.07)}
+function mapTowns(name){if(!M||!M.towns[name]||st.county!==name)return;var cnt={};DATA.forEach(function(o){var k=nz(o.t);cnt[k]=(cnt[k]||0)+1});
+  var mx=1;M.towns[name].forEach(function(t){mx=Math.max(mx,cnt[nz(t.n)]||0)});gT.innerHTML='';gTL.innerHTML='';
+  var tv=cview(name),sc=1/Math.max(tv[2]/(svgEl.clientWidth||600),tv[3]/(svgEl.clientHeight||500)),placed=[];
+  M.towns[name].forEach(function(t){var n=cnt[nz(t.n)]||0,k=n?0.18+0.82*Math.sqrt(n/mx):0;t._n=n;t._k=k;
+    var p=mk('path',{class:'twn',d:t.d,'data-t':t.n,'data-n':n,tabindex:0,role:'button','aria-label':t.n+'，'+n+' 個單位'});
+    p.style.fill=n?'rgb('+Math.round(232-(232-23)*k)+','+Math.round(240-(240-115)*k)+','+Math.round(252-(252-234)*k)+')':'#f1efe9';gT.appendChild(p)});
+  // 標籤：面積大的先放，會互相蓋到的就不放（滑過去仍會顯示名稱）
+  M.towns[name].slice().sort(function(x,y){return y.a-x.a}).forEach(function(t){var w=(t.n.length*13.5+8)/sc,h=20/sc,r=[t.c[0]-w/2,t.c[1]-h/2,t.c[0]+w/2,t.c[1]+h/2];
+    if(t.a*sc*sc<350)return;if(placed.some(function(q){return r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]}))return;placed.push(r);
+    var x=mk('text',{class:'tl',x:t.c[0],y:t.c[1],'data-t':t.n});x.textContent=t.n;if(t._k>.62){x.style.fill='#fff';x.style.stroke='#0b3f8a'}gTL.appendChild(x)});
+  requestAnimationFrame(function(){[].forEach.call(svgEl.querySelectorAll('.twn,.tl'),function(e){e.classList.add('in')});mapSync()})}
+function mapSync(){if(!M||!gT)return;var k=st.town?nz(st.town):null;[].forEach.call(svgEl.querySelectorAll('.twn,.tl'),function(e){e.classList.toggle('on',k!==null&&nz(e.dataset.t)===k)});
+  if(st.county&&st.county!=='ALL')$('#mapSub').textContent=st.town?'已選 '+st.town+'，再點一次取消':'點鄉鎮市區可以篩選'}
 // 載入縣市資料
 var LOADING={};
 function load(name,cb){window.RESD=window.RESD||{};if(RESD[name])return cb();if(LOADING[name])return LOADING[name].push(cb);LOADING[name]=[cb];
   var s=document.createElement('script');s.src=CM[name].file;s.onload=s.onerror=function(){(RESD[name]||(RESD[name]=[])).forEach(function(o){o.c=name});LOADING[name].forEach(function(f){f()});delete LOADING[name]};document.head.appendChild(s)}
 function show(name,keep){
   var k=st.county;st=keep?st:blank();st.county=name;
-  $('#home').hidden=true;$('#app').hidden=false;$('#county').value=name;$('#q').value=st.q;
+  document.body.dataset.mode=name==='ALL'?'all':'county';$('#app').hidden=false;$('#county').value=name;$('#q').value=st.q;
+  if(name==='ALL')mapHome();else mapCounty(name);$('#home').scrollIntoView({behavior:'smooth',block:'start'});
   $('#list').innerHTML='<div class="loading">資料載入中</div>';
   var names=name==='ALL'?C.map(function(c){return c.n}):[name],left=names.length;
   names.forEach(function(n){load(n,function(){if(--left)return;if(st.county!==name)return;
     DATA=[];names.forEach(function(n){DATA=DATA.concat(RESD[n])});TOWNS=name==='ALL'?[]:CM[name].towns;
     var m=CM[name],note=$('#covNote');
     if(name!=='ALL'&&m.cov!=='icope-list'){note.hidden=false;note.textContent=m.cov==='mixed'?m.n+'：衛生局的 ICOPE 清冊之外，另外補了衛生所、長照中心等官方名單。':m.n+'：沒有找到衛生局公布的 ICOPE 專用轉介清冊，這裡是用衛生所、長照中心、失智據點等官方名單整理的，面向對應是整理者的判斷。'}else note.hidden=true;
-    sources(name);render();window.scrollTo(0,0)})});
+    sources(name);render();if(name==='ALL'){$('#app').scrollIntoView({behavior:'smooth',block:'start'})}else mapTowns(name)})});
   try{history.replaceState(null,'',name?'?c='+encodeURIComponent(name):location.pathname)}catch(e){}}
 function sources(name){var list=name&&name!=='ALL'?[CM[name]]:C;
   $('#srcTitle').textContent=(name&&name!=='ALL'?name+' ':'')+'資料來源與使用提醒';
   $('#srcList').innerHTML=list.map(function(c){return c.src.map(function(s){return '<li>'+(list.length>1?'<b>'+esc(c.n)+'</b>　':'')+esc(s.title)+(s.date?'（'+esc(s.date)+'）':'')+(/^https?:/.test(s.url||'')?'　<a href="'+esc(s.url)+'" target="_blank" rel="noopener">原始頁面</a>':'')+'</li>'}).join('')}).join('')}
-function home(){st=blank();st.county='';$('#home').hidden=false;$('#app').hidden=true;sources('');try{history.replaceState(null,'',location.pathname)}catch(e){}window.scrollTo(0,0)}
+function home(){st=blank();st.county='';document.body.dataset.mode='home';$('#app').hidden=true;mapHome();sources('');try{history.replaceState(null,'',location.pathname)}catch(e){}window.scrollTo(0,0)}
 function init(){
   var tot=0;C.forEach(function(c){tot+=c.c});$('#total').textContent=tot.toLocaleString();
-  $('#cgrid').innerHTML=ALLC.map(function(n){var c=CM[n];return c?'<button class="cbtn" data-c="'+n+'"><b>'+n+'</b><span class="num">'+c.c.toLocaleString()+' 個單位</span><span class="cov'+(c.cov==='fallback'?' fb':'')+'">'+(c.cov==='fallback'?'官方名單':'ICOPE 清冊')+'</span></button>':'<button class="cbtn" disabled><b>'+n+'</b><span class="num">整理中</span></button>'}).join('')+'<button class="cbtn all" data-c="ALL"><b>全台灣</b><span class="num">'+tot.toLocaleString()+' 個單位</span><span style="font-size:12.5px;margin-top:auto">跨縣市搜尋，載入較久</span></button>';
+  $('#cgrid').innerHTML=ALLC.map(function(n){var c=CM[n];return c?'<button class="cbtn" data-c="'+n+'"><b>'+n+'</b><span class="num">'+c.c.toLocaleString()+' 個單位</span><span class="cov'+(c.cov==='fallback'?' fb':'')+'">'+(c.cov==='fallback'?'官方名單':'ICOPE 清冊')+'</span></button>':'<button class="cbtn" disabled><b>'+n+'</b><span class="num">整理中</span></button>'}).join('')+'<button class="cbtn all" data-c="ALL"><b>全台灣</b><span class="num">'+tot.toLocaleString()+' 個單位</span><span style="font-size:11.5px">跨縣市搜尋</span></button>';
   $('#county').innerHTML=C.map(function(c){return '<option value="'+c.n+'">'+c.n+'</option>'}).join('')+'<option value="ALL">全台灣</option>';
-  sources('');var c0=P.get('c');if(c0&&(CM[c0]||c0==='ALL'))show(c0)}
+  buildMap();sources('');var c0=P.get('c');if(c0&&(CM[c0]||c0==='ALL'))show(c0)}
 $('#cgrid').addEventListener('click',function(e){var b=e.target.closest('.cbtn');if(b&&b.dataset.c)show(b.dataset.c)});
 $('#county').addEventListener('change',function(e){show(e.target.value)});
-$('#back').addEventListener('click',home);
+$('#back').addEventListener('click',home);$('#mapBack').addEventListener('click',home);
 function re(){st.limit=24;render()}
 $('#q').addEventListener('input',function(e){st.q=e.target.value.trim();re()});
 $('#towns').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;st.town=b.dataset.v==='全部'?'':b.dataset.v;re()});

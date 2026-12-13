@@ -4,6 +4,7 @@
 <title>全台 ICOPE 轉介資源資料庫</title>
 <meta name="claude:search" content="全台 22 縣市長者功能評估 ICOPE 轉介資源資料庫。先選縣市與鄉鎮市區，再選認知、行動、營養、視力、聽力、憂鬱、用藥、社會照護哪一項異常，列出可轉介的醫療與非醫療單位，可撥號、顯示 QR code、收藏並做成轉介單。米白底的卡片清單與長條圖，資料整理自各縣市衛生局公開名單。">
 <meta name="description" content="全台 22 縣市長者功能評估（ICOPE）轉介資源：先選縣市與鄉鎮，再選哪一項異常，就能找到醫療與非醫療的轉介單位，一點就撥號。資料整理自各縣市衛生局與政府機關公開資料。">
+<link rel="icon" href="data:,">
 <style>
 :root{--paper:#FFFEFA;--ink:#1B1A18;--muted:#66625B;--line:#E4E0D6;--soft:#F3F0E8;--mag:#D7306E;--blue:#1773EA;--amber:#FBA705;--sky:#47B2E4;--green:#06C755;color-scheme:light;
 --f-display:"Montserrat","Noto Sans TC",system-ui,sans-serif;--f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
@@ -124,13 +125,48 @@ body.embed .towns{display:none}
 .note{border-left:5px solid var(--amber);background:#fff8e6;border-radius:0 10px 10px 0;padding:10px 14px;font-size:14.5px;margin:0 0 12px}
 .card{min-width:0}.card h3,.svc,.addr{overflow-wrap:anywhere}
 @media (max-width:820px){.list{grid-template-columns:minmax(0,1fr)}.call{font-size:16px;white-space:normal;text-align:center;flex-wrap:wrap}}
+
+.mapwrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+.mapbox{position:relative;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#eef5fb,#f7fafc);overflow:hidden}
+.maphead{position:absolute;left:14px;top:12px;right:14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;z-index:2;pointer-events:none}
+.maphead>*{pointer-events:auto}.maphead b{font-size:20px;font-weight:900}.maphead span{font-size:13.5px;color:var(--muted)}
+.maphead .back{background:#fff;border:1.5px solid var(--ink);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:14px}
+#twmap{display:block;width:100%;height:auto;aspect-ratio:850/1070;max-height:clamp(460px,calc(100vh - 215px),900px);touch-action:manipulation;--u:1}
+#twmap path{vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer;outline:none}
+#twmap .cty{fill:#fffdf6;stroke:#1B1A18;stroke-width:1;transition:fill .2s,opacity .5s}
+#twmap .cty:hover,#twmap .cty:focus-visible{fill:#ffd97a}
+#twmap.zoom .cty{opacity:.35}#twmap.zoom .cty:hover{opacity:.7}
+#twmap.zoom .cty.sel{opacity:1;fill:none;stroke-width:2.2;pointer-events:none}
+#twmap .twn{stroke:#fff;stroke-width:1;opacity:0;transition:opacity .6s .25s,fill .2s}
+#twmap .twn.in{opacity:1}#twmap .twn:hover,#twmap .twn:focus-visible{stroke:#1B1A18;stroke-width:2}
+#twmap .twn.on{fill:#D7306E!important;stroke:#1B1A18;stroke-width:2}
+#twmap text{font-family:var(--f-body);font-weight:800;text-anchor:middle;dominant-baseline:middle;pointer-events:none;fill:#1B1A18;paint-order:stroke;stroke:#fff;stroke-width:calc(3px*var(--u));stroke-linejoin:round}
+#twmap .cl{font-size:calc(13.5px*var(--u));transition:opacity .4s}#twmap.zoom .cl{opacity:0}
+#twmap .tl{font-size:calc(12.5px*var(--u));opacity:0;transition:opacity .5s .5s}#twmap .tl.in{opacity:1}
+#twmap .tl.on{fill:#fff;stroke:#D7306E}
+#twmap .ins{fill:rgba(255,253,246,.01);stroke:#9aa7b4;stroke-width:1;stroke-dasharray:4 4;cursor:pointer;outline:none;transition:opacity .4s,fill .2s}#twmap .ins:hover,#twmap .ins:focus-visible{fill:rgba(255,217,122,.45)}#twmap.zoom .ins{opacity:0;pointer-events:none}
+#twmap .cty.isl{fill:#1B1A18;stroke-width:1.6}#twmap.zoom .cty.isl.sel{fill:none}
+#mapTip{position:absolute;z-index:3;background:var(--ink);color:#fff;border-radius:8px;padding:5px 10px;font-size:14px;font-weight:800;pointer-events:none;white-space:nowrap;transform:translate(-50%,-135%)}
+#mapTip small{font-weight:500;opacity:.85;margin-left:6px}
+.mapside h2{margin-top:4px}
+.mapside .cgrid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.mapside .cbtn{min-height:0;padding:8px 10px;border-radius:10px}.mapside .cbtn b{font-size:17px}.mapside .cbtn .num{font-size:13px}.mapside .cbtn .cov{font-size:11px;margin-top:3px}
+body[data-mode=county] .mapside,body[data-mode=county] .homeinfo,body[data-mode=all] .mapside,body[data-mode=all] .homeinfo{display:none}
+body[data-mode=county] .mapwrap,body[data-mode=all] .mapwrap{grid-template-columns:minmax(0,1fr)}
+body[data-mode=county] #twmap{aspect-ratio:auto;max-height:none;height:min(62vh,640px)}body[data-mode=all] #twmap{aspect-ratio:auto;max-height:none;height:min(40vh,420px)}
+body[data-mode=county] .home,body[data-mode=all] .home{padding-bottom:6px}
+body[data-mode=county] header.top,body[data-mode=all] header.top{padding:14px 0 6px}body[data-mode=county] .lede,body[data-mode=all] .lede{display:none}
+body[data-mode=county] h1,body[data-mode=all] h1{font-size:26px;margin:2px 0}
+@media (max-width:820px){.mapwrap{grid-template-columns:minmax(0,1fr)}body[data-mode=county] #twmap{height:min(48vh,420px)}.mapside .cgrid{grid-template-columns:repeat(3,1fr)}}
+@media (prefers-reduced-motion:reduce){#twmap,#twmap *{transition:none!important}}
+@media print{.home{display:none}}
 .unv{font-size:13px;font-weight:700;color:#9a5b00;margin:0}
 .loading{padding:40px;text-align:center;color:var(--muted);font-weight:700}
 #srcList li{margin-bottom:4px}
 [hidden]{display:none!important}
 @media (max-width:820px){.cgrid{grid-template-columns:repeat(2,1fr)}.cbtn b{font-size:19px}}
 </style></head>
-<body>
+<body data-mode="home">
 <header class="top"><div class="wrap">
   <div class="eyebrow"><i></i>全台 22 縣市　長者功能評估 ICOPE</div>
   <h1>轉介資源資料庫</h1>
@@ -138,12 +174,22 @@ body.embed .towns{display:none}
 </div></header>
 
 <section class="home wrap" id="home">
-  <h2>先選縣市</h2>
-  <div class="cgrid" id="cgrid"></div>
-  <p style="font-size:13.5px;color:var(--muted);margin:10px 0 0"><span class="tag" style="background:#dceaff;color:#0b3f8a">ICOPE 清冊</span> 衛生局有公布 ICOPE 專用的轉介資源清冊。　<span class="tag">官方名單</span> 沒有找到專用清冊，改用衛生所、長照中心、失智據點等官方名單整理。</p>
+  <div class="mapwrap">
+    <div class="mapbox">
+      <div class="maphead"><button class="back" id="mapBack" hidden>‹ 回全台地圖</button><b id="mapTitle">點地圖選縣市</b><span id="mapSub"></span></div>
+      <svg id="twmap" viewBox="0 0 850 1070" role="group" aria-label="台灣地圖，點選縣市"></svg>
+      <div id="mapTip" hidden></div>
+    </div>
+    <aside class="mapside">
+      <h2>或從清單選縣市</h2>
+      <div class="cgrid" id="cgrid"></div>
+      <p style="font-size:13px;color:var(--muted);margin:10px 0 0"><span class="tag" style="background:#dceaff;color:#0b3f8a">ICOPE 清冊</span> 衛生局有公布 ICOPE 專用的轉介資源。<br><span class="tag">官方名單</span> 沒有專用清冊，改用衛生所、長照中心、失智據點等官方名單整理。</p>
+    </aside>
+  </div>
+  <div class="homeinfo">
   <h2>怎麼用</h2>
   <ol class="steps">
-    <li><i>STEP 1</i><b>選縣市、選鄉鎮</b>長輩住哪裡就選哪裡，全縣市服務的單位也會一起出現。</li>
+    <li><i>STEP 1</i><b>點地圖選縣市</b>地圖會放大到那個縣市，再點鄉鎮市區。全縣市服務的單位也會一起出現。</li>
     <li><i>STEP 2</i><b>選哪一項異常</b>認知、行動、營養、視力、聽力、憂鬱、用藥、社會照護，可以複選。</li>
     <li><i>STEP 3</i><b>選醫療或非醫療</b>需要診斷治療選醫療；課程、據點、輔具、社福選非醫療。</li>
     <li><i>STEP 4</i><b>撥號或做成轉介單</b>常用的按星號收藏，再按「做成轉介單」給長輩帶回家。</li>
@@ -154,6 +200,7 @@ body.embed .towns{display:none}
     <a href="tel:1925"><b>1925</b><span>安心專線。情緒困擾、憂鬱、自殺防治，24 小時免付費。</span></a>
     <a href="tel:0800474580"><b>0800-474-580</b><span>失智症關懷專線。照顧技巧與資源諮詢。</span></a>
     <a href="tel:1957"><b>1957</b><span>福利諮詢專線。經濟補助、社會福利，每天 8:00 到 22:00。</span></a>
+  </div>
   </div>
 </section>
 
@@ -204,6 +251,7 @@ body.embed .towns{display:none}
   <p class="tip" id="mkTip"></p></dialog>
 <div id="sheet"></div>
 <script src="counties.js"></script>
+<script src="map.js"></script>
 <script src="qrcode.js"></script>
 <script src="app.js"></script>
 </body></html>
