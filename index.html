@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全台 ICOPE 轉介資源資料庫</title>
+<meta name="claude:search" content="全台 22 縣市長者功能評估 ICOPE 轉介資源資料庫。先選縣市與鄉鎮市區，再選認知、行動、營養、視力、聽力、憂鬱、用藥、社會照護哪一項異常，列出可轉介的醫療與非醫療單位，可撥號、顯示 QR code、收藏並做成轉介單。米白底的卡片清單與長條圖，資料整理自各縣市衛生局公開名單。">
+<meta name="description" content="全台 22 縣市長者功能評估（ICOPE）轉介資源：先選縣市與鄉鎮，再選哪一項異常，就能找到醫療與非醫療的轉介單位，一點就撥號。資料整理自各縣市衛生局與政府機關公開資料。">
+<style>
+:root{--paper:#FFFEFA;--ink:#1B1A18;--muted:#66625B;--line:#E4E0D6;--soft:#F3F0E8;--mag:#D7306E;--blue:#1773EA;--amber:#FBA705;--sky:#47B2E4;--green:#06C755;color-scheme:light;
+--f-display:"Montserrat","Noto Sans TC",system-ui,sans-serif;--f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header.top{padding:26px 0 14px}
+.eyebrow{font-family:var(--f-display);font-weight:900;font-size:12.5px;letter-spacing:.16em;color:var(--muted);display:flex;align-items:center;gap:8px}
+.eyebrow i{width:10px;height:10px;background:var(--mag);border-radius:2px}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.15;margin:8px 0 6px;font-weight:900;letter-spacing:-.01em}
+.lede{color:var(--muted);font-size:16.5px;max-width:60em;margin:0}
+.lede b{color:var(--ink)}
+.bar{position:sticky;top:0;z-index:5;background:rgba(255,254,250,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 0}
+.search{display:flex;gap:10px;align-items:center}
+.search input{flex:1;min-width:0;height:52px;border:2px solid var(--ink);border-radius:12px;padding:0 16px;font-size:18px;background:#fff}
+.search select{height:52px;border:2px solid var(--ink);border-radius:12px;padding:0 12px;font-size:17px;background:#fff;font-weight:700;max-width:42vw}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.chips .lab{font-size:13px;font-weight:900;color:var(--muted);margin-right:2px;white-space:nowrap}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:15.5px;font-weight:700;cursor:pointer;white-space:nowrap;min-height:38px}
+.chip small{font-weight:500;color:var(--muted);margin-left:4px;font-size:12.5px}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}.chip[aria-pressed=true] small{color:#d9d6cf}
+.chip.med[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}.chip.non[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:var(--ink)}.chip.non[aria-pressed=true] small{color:var(--ink)}
+.status{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:16px 0 10px}
+.status b{font-family:var(--f-display);font-size:30px;font-weight:900}
+.status .acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--ink);background:#fff;border-radius:10px;padding:8px 14px;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none;color:var(--ink);min-height:42px}
+.btn.pri{background:var(--ink);color:#fff}.btn:hover{background:var(--soft)}.btn.pri:hover{background:#000}
+.charts{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;margin:6px 0 18px}
+.chart{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+.chart h2{font-size:16px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.chart h2 span{font-size:12.5px;font-weight:500;color:var(--muted)}
+.bars{display:grid;gap:3px}
+.brow{display:grid;grid-template-columns:5.2em minmax(0,1fr) 2.6em;gap:8px;align-items:center;border:0;background:none;padding:2px 4px;border-radius:6px;cursor:pointer;text-align:left;font-size:14px;width:100%}
+.brow:hover{background:var(--soft)}.brow[aria-pressed=true]{background:#fff3d6}
+.brow .t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .trk{height:16px;display:flex;border-radius:4px;overflow:hidden;background:var(--soft)}
+.brow .trk i{display:block;height:100%}.brow .trk .a{background:var(--blue)}.brow .trk .b{background:var(--amber)}
+.brow .v{font-family:var(--f-display);font-weight:800;text-align:right;font-size:13.5px}
+.bars.cols2{display:block;columns:2;column-gap:18px}.cols2 .brow{break-inside:avoid;margin-bottom:3px}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;margin-bottom:18px}
+.card{border:1px solid var(--line);border-top:6px solid var(--amber);border-radius:12px;background:#fff;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.card.med{border-top-color:var(--blue)}
+.card h3{font-size:19px;line-height:1.35;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:12.5px;font-weight:800;border-radius:999px;padding:2px 9px;background:var(--soft);white-space:nowrap}
+.tag.town{background:var(--ink);color:#fff}.tag.k{background:#fff3d6}.card.med .tag.k{background:#dceaff}
+.svc{font-size:14.5px;color:#3d3a35;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card.open .svc{-webkit-line-clamp:unset}
+.hrs{font-size:13px;color:var(--muted);margin:0}
+.callrow{display:flex;gap:8px;margin-top:auto;padding-top:4px}
+.call{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:#fff;border-radius:10px;padding:10px 12px;font-family:var(--f-display);font-weight:900;font-size:18px;text-decoration:none;min-height:48px;white-space:nowrap}
+.call small{font-family:var(--f-body);font-weight:700;font-size:12.5px;opacity:.85}
+.qrb{border:1.5px solid var(--ink);background:#fff;border-radius:10px;padding:0 14px;font-weight:900;cursor:pointer;min-height:48px}
+.more{display:flex;justify-content:center;margin:0 0 26px}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:30px;text-align:center;color:var(--muted);grid-column:1/-1}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--muted);font-size:14px}
+footer h2{font-size:16px;color:var(--ink);margin:0 0 6px}footer ul{margin:0 0 12px;padding-left:1.2em}footer a{color:var(--blue)}
+dialog{border:0;border-radius:16px;padding:22px;max-width:min(420px,92vw);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(20,18,15,.55)}
+dialog h3{margin:0 0 2px;font-size:22px;line-height:1.3}dialog p{margin:0;color:var(--muted);font-size:15px}
+#qrbox svg{width:min(300px,70vw);height:auto;margin:10px auto;display:block}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;margin:10px 0 0}
+.seg button{border:0;background:#fff;padding:7px 14px;font-weight:800;cursor:pointer;font-size:14px}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.dnum{font-family:var(--f-display);font-weight:900;font-size:26px;color:var(--ink)!important}
+body.embed header.top{padding:10px 0 6px}body.embed h1{font-size:26px;margin:2px 0}body.embed .lede,body.embed footer,body.embed .eyebrow{display:none}
+body.embed .chart .bars{max-height:none}
+@media (max-width:820px){.bar{position:static}.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}.bars.cols2{columns:1}.status .acts .btn{font-size:14px;padding:6px 10px}.charts{grid-template-columns:1fr}.search{flex-wrap:wrap}.search select{max-width:none;flex:1}.list{grid-template-columns:1fr}.cols2{columns:1}}
+@media print{.bar,.acts,.more,.qrb{display:none}.list{grid-template-columns:1fr 1fr}.card{break-inside:avoid}}
+.chip.gov[aria-pressed=true]{background:#0B6B4F;border-color:#0B6B4F}.chip.fav[aria-pressed=true]{background:var(--mag);border-color:var(--mag)}
+.tag.g{background:#0B6B4F;color:#fff}
+.card{position:relative}.star{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:#c9c4b8;border-radius:50%}
+.star[aria-pressed=true]{color:var(--mag)}.star:hover{background:var(--soft)}.card .meta{padding-right:44px}
+.towns .chip{padding:5px 11px;font-size:14.5px;min-height:36px}
+body.embed .towns{display:none}
+@media print{.star{display:none}}
+#mk{max-width:min(760px,94vw);width:760px;text-align:left;padding:20px 22px}
+#mk h3{margin:0 0 4px;font-size:22px}#mk .sub{color:var(--muted);font-size:14.5px;margin:0 0 12px}
+#mk .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+#mk .tabs button{border:1.5px solid var(--ink);background:#fff;border-radius:999px;padding:7px 14px;font-weight:800;cursor:pointer;font-size:15px}
+#mk .tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+#mk textarea{width:100%;height:260px;border:1.5px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:15.5px;line-height:1.6;background:#fff;resize:vertical}
+#mk .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+#mk .tip{font-size:14px;color:var(--muted);margin:8px 0 0}
+#mkqr{display:flex;justify-content:center}#mkqr svg{width:min(340px,80vw);height:auto}
+#sheet{display:none}
+@media print{body.ps>*:not(#sheet){display:none!important}body.ps #sheet{display:block;padding:8mm 6mm;font-size:15pt;color:#000}
+#sheet h1{font-size:26pt;margin:0 0 2mm}#sheet .ps-sub{font-size:12pt;margin:0 0 5mm}
+#sheet .ps-u{display:flex;gap:6mm;align-items:center;border:1.5pt solid #000;border-radius:4mm;padding:4mm 5mm;margin-bottom:4mm;break-inside:avoid}
+#sheet .ps-u svg{width:30mm;height:30mm;flex:none}#sheet .ps-u b{font-size:18pt;display:block;line-height:1.3}
+#sheet .ps-u .ps-tel{font-size:26pt;font-weight:900;display:block;margin:1mm 0;line-height:1.2}#sheet .ps-u span{font-size:12pt;display:block;line-height:1.45}
+#sheet .ps-foot{font-size:11pt;margin-top:4mm}}
+.home{padding-top:8px;padding-bottom:30px}
+.search select{flex:none;width:9.5em}
+.home h2{font-size:20px;margin:18px 0 10px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+.cbtn{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:92px}
+.cbtn:hover{border-color:var(--ink);background:var(--soft)}
+.cbtn b{font-size:21px;font-weight:900;line-height:1.25}
+.cbtn .num{font-family:var(--f-display);font-weight:900;font-size:15px;color:var(--muted)}
+.cbtn .cov{font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px;align-self:flex-start;margin-top:auto;background:#dceaff;color:#0b3f8a}
+.cbtn .cov.fb{background:var(--soft);color:var(--muted)}
+.cbtn.all{background:var(--ink);color:#fff;border-color:var(--ink)}.cbtn.all .num{color:#d9d6cf}.cbtn.all:hover{background:#000}
+.cbtn[disabled]{opacity:.45;cursor:not-allowed}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.steps li{border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px 14px;font-size:15px}
+.steps li b{display:block;font-size:17px}
+.steps li i{font-style:normal;font-family:var(--f-display);font-weight:900;color:var(--mag);font-size:13px;letter-spacing:.1em}
+.natl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.natl a{border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px 14px;text-decoration:none;color:var(--ink);display:block}
+.natl a b{font-family:var(--f-display);font-size:24px;font-weight:900;display:block;line-height:1.2}
+.natl a span{font-size:14px;color:var(--muted)}
+.addr{font-size:13.5px;margin:0;color:#3d3a35}.addr a{color:var(--blue);font-weight:700;white-space:nowrap}
+.srcl{font-size:12px;color:var(--muted);margin:0;display:none}.card.open .srcl{display:block}
+.back{border:0;background:none;font-weight:800;color:var(--blue);cursor:pointer;padding:0;font-size:15px}
+.note{border-left:5px solid var(--amber);background:#fff8e6;border-radius:0 10px 10px 0;padding:10px 14px;font-size:14.5px;margin:0 0 12px}
+.card{min-width:0}.card h3,.svc,.addr{overflow-wrap:anywhere}
+@media (max-width:820px){.list{grid-template-columns:minmax(0,1fr)}.call{font-size:16px;white-space:normal;text-align:center;flex-wrap:wrap}}
+.unv{font-size:13px;font-weight:700;color:#9a5b00;margin:0}
+.loading{padding:40px;text-align:center;color:var(--muted);font-weight:700}
+#srcList li{margin-bottom:4px}
+[hidden]{display:none!important}
+@media (max-width:820px){.cgrid{grid-template-columns:repeat(2,1fr)}.cbtn b{font-size:19px}}
+</style></head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="eyebrow"><i></i>全台 22 縣市　長者功能評估 ICOPE</div>
+  <h1>轉介資源資料庫</h1>
+  <p class="lede" id="lede">評估出異常之後，要轉給誰、電話幾號？先選<b>縣市</b>，再選<b>鄉鎮市區</b>和<b>哪一項異常</b>，就能找到可以轉介的<b>醫療</b>與<b>非醫療</b>單位。按電話直接撥號，按「QR」放大給長輩或家屬掃。全台共 <b id="total"></b> 個單位，整理自各縣市衛生局與政府機關的公開資料，<b>轉介前請先去電確認</b>。</p>
+</div></header>
+
+<section class="home wrap" id="home">
+  <h2>先選縣市</h2>
+  <div class="cgrid" id="cgrid"></div>
+  <p style="font-size:13.5px;color:var(--muted);margin:10px 0 0"><span class="tag" style="background:#dceaff;color:#0b3f8a">ICOPE 清冊</span> 衛生局有公布 ICOPE 專用的轉介資源清冊。　<span class="tag">官方名單</span> 沒有找到專用清冊，改用衛生所、長照中心、失智據點等官方名單整理。</p>
+  <h2>怎麼用</h2>
+  <ol class="steps">
+    <li><i>STEP 1</i><b>選縣市、選鄉鎮</b>長輩住哪裡就選哪裡，全縣市服務的單位也會一起出現。</li>
+    <li><i>STEP 2</i><b>選哪一項異常</b>認知、行動、營養、視力、聽力、憂鬱、用藥、社會照護，可以複選。</li>
+    <li><i>STEP 3</i><b>選醫療或非醫療</b>需要診斷治療選醫療；課程、據點、輔具、社福選非醫療。</li>
+    <li><i>STEP 4</i><b>撥號或做成轉介單</b>常用的按星號收藏，再按「做成轉介單」給長輩帶回家。</li>
+  </ol>
+  <h2>全國通用專線</h2>
+  <div class="natl">
+    <a href="tel:1966"><b>1966</b><span>長照服務專線。申請長照、居家服務、輔具、喘息，前 5 分鐘免費。</span></a>
+    <a href="tel:1925"><b>1925</b><span>安心專線。情緒困擾、憂鬱、自殺防治，24 小時免付費。</span></a>
+    <a href="tel:0800474580"><b>0800-474-580</b><span>失智症關懷專線。照顧技巧與資源諮詢。</span></a>
+    <a href="tel:1957"><b>1957</b><span>福利諮詢專線。經濟補助、社會福利，每天 8:00 到 22:00。</span></a>
+  </div>
+</section>
+
+<div id="app" hidden>
+<div class="bar"><div class="wrap">
+  <div class="search">
+    <select id="county" aria-label="縣市"></select>
+    <input id="q" type="search" placeholder="搜尋單位、服務內容、電話，例如：輔具、營養、失智" aria-label="搜尋">
+  </div>
+  <div class="chips towns" id="towns" role="group" aria-label="鄉鎮市區"></div>
+  <div class="chips" id="dims" role="group" aria-label="哪一項異常"></div>
+  <div class="chips" id="kinds" role="group" aria-label="類別"></div>
+</div></div>
+<main class="wrap">
+  <div class="status"><div><button class="back" id="back">‹ 換縣市</button>　<b id="count"></b> 個單位　<span id="cond" style="color:var(--muted);font-size:14.5px"></span></div>
+    <div class="acts"><button class="btn" id="reset">清除篩選</button><button class="btn" id="toggleCharts">收起圖表</button><button class="btn pri" id="mkBtn">做成轉介單</button><button class="btn" id="csv">下載這份清單 CSV</button></div></div>
+  <p class="note" id="covNote" hidden></p>
+  <section class="charts" id="charts">
+    <div class="chart"><h2><span id="cTownT" style="font-size:16px;font-weight:700;color:var(--ink)">各鄉鎮市區有幾個單位</span><span>點長條可以篩選</span></h2><div class="bars cols2" id="cTown"></div>
+      <div class="legend"><span><i style="background:var(--blue)"></i>醫療（院所、衛生所、藥局）</span><span><i style="background:var(--amber)"></i>非醫療（據點、輔具、社福、窗口）</span></div></div>
+    <div class="chart"><h2>各面向有幾個單位<span>一個單位可以對應多個面向</span></h2><div class="bars" id="cDim"></div></div>
+  </section>
+  <section class="list" id="list" aria-live="polite"></section>
+  <div class="more"><button class="btn pri" id="more">顯示更多</button></div>
+</main>
+</div>
+
+<footer><div class="wrap">
+  <h2 id="srcTitle">資料來源與使用提醒</h2>
+  <ul id="srcList"></ul>
+  <ul>
+    <li>每個縣市的資料都取自該縣市衛生局、社會局處、長期照顧管理中心或中央機關的公開頁面與檔案。點開單位卡片可以看到那一筆的來源。</li>
+    <li>各縣市公布的範圍不同：有的衛生局有 ICOPE 專用清冊，有的只有衛生所、長照中心、失智據點等分項名單，所以各縣市的筆數和完整度不一樣，不代表資源多寡。</li>
+    <li>面向（認知、行動等）的對應：清冊有分面向的照清冊；分項名單依單位性質標示，是整理者的判斷，不是官方分類。</li>
+    <li>電話、服務時間可能已異動。轉介前請先去電確認，並以各縣市衛生局最新公告為準。</li>
+    <li>「我的最愛」只存在你這台裝置的瀏覽器裡，不會上傳；換手機或清除瀏覽資料就要重新加。</li>
+    <li>這是實務工作者整理的版本，不是政府官方網站。發現錯誤，請以原始來源為準。</li>
+  </ul>
+  <p>整理：鍾孟修 職能治療師</p>
+</div></footer>
+<dialog id="dlg"><h3 id="dName"></h3><p id="dSub"></p><div id="qrbox"></div><p class="dnum" id="dNum"></p>
+  <div class="seg"><button id="mTel" aria-pressed="true">掃了撥電話</button><button id="mCard" aria-pressed="false">掃了存通訊錄</button></div>
+  <div style="margin-top:14px"><button class="btn pri" id="dClose">關閉</button></div></dialog>
+<dialog id="mk"><h3>做成轉介單，交給民眾</h3><p class="sub" id="mkSub"></p>
+  <div class="tabs"><button data-m="txt" aria-pressed="true">文字</button><button data-m="qr" aria-pressed="false">文字 QR code</button><button data-m="pdf" aria-pressed="false">PDF 單張</button><button data-m="ai" aria-pressed="false">AI 圖片提示詞</button></div>
+  <div id="mkBody"></div>
+  <div class="row"><button class="btn pri" id="mkDo"></button><button class="btn" id="mkClose">關閉</button><span id="mkMsg" style="font-weight:800;color:#0B6B4F"></span></div>
+  <p class="tip" id="mkTip"></p></dialog>
+<div id="sheet"></div>
+<script src="counties.js"></script>
+<script src="qrcode.js"></script>
+<script src="app.js"></script>
+</body></html>
