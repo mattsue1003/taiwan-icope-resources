@@ -142,14 +142,25 @@ function label(){return st.fav?'我的最愛':st.county==='ALL'?'全台':st.coun
 $('#csv').addEventListener('click',function(){var L=[['縣市','單位名稱','鄉鎮市區','電話','電話備註','地址','類別','類型','面向','服務內容','服務時間','資料來源']].concat(CUR.map(function(o){var s=srcOf(o);return[o.c,o.n,o.t,o.p,o.pn,o.ad,o.m?'醫療':'非醫療',o.k.join('、'),o.f.join('、'),o.s,o.h,s?s.title:'']}));
   var t='﻿'+L.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=label()+'_ICOPE轉介資源.csv';a.click()});
 // QR
-var curO=null,mode='tel';
+var curO=null,mode='card';
 function svg(text){qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];var q=qrcode(0,'M');q.addData(text,'Byte');q.make();return q.createSvgTag({cellSize:6,margin:12,scalable:true})}
 function vEsc(s){return String(s).replace(/([\;,])/g,'\\$1')}
 function draw(){var o=curO,t=mode==='tel'?'tel:'+o.d:['BEGIN:VCARD','VERSION:3.0','N:'+vEsc(o.n)+';;;;','FN:'+vEsc(o.n),'TEL;TYPE=WORK,VOICE:'+o.d,'END:VCARD'].join('\r\n');
   $('#qrbox').innerHTML=svg(t);$('#mTel').setAttribute('aria-pressed',mode==='tel');$('#mCard').setAttribute('aria-pressed',mode!=='tel');
   $('#dSub').textContent=mode==='tel'?'手機相機或 Google 智慧鏡頭對準，跳出撥號畫面':'掃了會跳出聯絡人卡片，按儲存'}
-function openQR(o){curO=o;mode='tel';$('#dName').textContent=o.n;$('#dNum').textContent=o.p;draw();$('#dlg').showModal()}
-$('#mTel').onclick=function(){mode='tel';draw()};$('#mCard').onclick=function(){mode='card';draw()};$('#dClose').onclick=function(){$('#dlg').close()};
+function qrText(){var o=curO;return mode==='tel'?'tel:'+o.d:['BEGIN:VCARD','VERSION:3.0','N:'+vEsc(o.n)+';;;;','FN:'+vEsc(o.n),'TEL;TYPE=WORK,VOICE:'+o.d,'END:VCARD'].join('\r\n')}
+function saveQR(){var o=curO;qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];var q=qrcode(0,'M');q.addData(qrText(),'Byte');q.make();
+  var n=q.getModuleCount(),W=1080,pad=90,cell=Math.floor((W-pad*2)/n),qs=cell*n,x0=Math.round((W-qs)/2),F='"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
+  var c=document.createElement('canvas'),g=c.getContext('2d');g.font='800 56px '+F;
+  var lines=[],cur='';Array.from(o.n).forEach(function(ch){if(g.measureText(cur+ch).width>W-pad*2){lines.push(cur);cur=ch}else cur+=ch});if(cur)lines.push(cur);lines=lines.slice(0,3);
+  var top=pad+lines.length*72+30,H=top+qs+250;c.width=W;c.height=H;g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textAlign='center';g.textBaseline='top';g.fillStyle='#16181D';g.font='800 56px '+F;
+  lines.forEach(function(l,i){g.fillText(l,W/2,pad+i*72)});
+  for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(x0+k*cell,top+r*cell,cell,cell);
+  g.font='800 64px '+F;g.fillText(o.p,W/2,top+qs+36);g.font='600 34px '+F;g.fillStyle='#5A6070';g.fillText(mode==='tel'?'手機相機對準，跳出撥號畫面':'手機相機對準，把這支電話存進通訊錄',W/2,top+qs+130);
+  var name=(o.n.replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,30))+(mode==='tel'?'_撥號':'_通訊錄')+'_QR.png';
+  c.toBlob(function(b){var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000)},'image/png');return name}
+function openQR(o){curO=o;mode='card';$('#dName').textContent=o.n;$('#dNum').textContent=o.p;draw();$('#dlg').showModal()}
+$('#mTel').onclick=function(){mode='tel';draw()};$('#mCard').onclick=function(){mode='card';draw()};$('#dSave').onclick=saveQR;$('#dClose').onclick=function(){$('#dlg').close()};
 $('#dlg').addEventListener('click',function(e){if(e.target===this)this.close()});
 // 轉介單
 var MK=[],mkMode='txt';

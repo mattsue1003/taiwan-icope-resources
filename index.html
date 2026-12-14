@@ -242,8 +242,8 @@ body[data-mode=county] h1,body[data-mode=all] h1{font-size:26px;margin:2px 0}
   <p>整理：鍾孟修 職能治療師</p>
 </div></footer>
 <dialog id="dlg"><h3 id="dName"></h3><p id="dSub"></p><div id="qrbox"></div><p class="dnum" id="dNum"></p>
-  <div class="seg"><button id="mTel" aria-pressed="true">掃了撥電話</button><button id="mCard" aria-pressed="false">掃了存通訊錄</button></div>
-  <div style="margin-top:14px"><button class="btn pri" id="dClose">關閉</button></div></dialog>
+  <div class="seg"><button id="mCard" aria-pressed="true">掃了存通訊錄</button><button id="mTel" aria-pressed="false">掃了撥電話</button></div>
+  <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn pri" id="dSave">下載 QR 圖片</button><button class="btn" id="dClose">關閉</button></div></dialog>
 <dialog id="mk"><h3>做成轉介單，交給民眾</h3><p class="sub" id="mkSub"></p>
   <div class="tabs"><button data-m="txt" aria-pressed="true">文字</button><button data-m="qr" aria-pressed="false">文字 QR code</button><button data-m="pdf" aria-pressed="false">PDF 單張</button><button data-m="ai" aria-pressed="false">AI 圖片提示詞</button></div>
   <div id="mkBody"></div>
