@@ -9,17 +9,19 @@ var P=new URLSearchParams(location.search);
 var DATA=[],TOWNS=[],CUR=[],st;
 function blank(){return{q:'',town:'',dims:{},kinds:{},med:null,gov:false,fav:false,limit:24}}
 st=blank();st.county='';
-var LS={cur:'a',lists:[]},FAV={};
-try{var _l=JSON.parse(localStorage.getItem('tw-icope-lists')||'null');if(_l&&_l.lists&&_l.lists.length)LS=_l}catch(e){}
-if(!LS.lists.length){var _old={};try{_old=JSON.parse(localStorage.getItem('tw-icope-fav')||'{}')}catch(e){}LS={cur:'a',lists:[{id:'a',name:'我的最愛',rows:_old}]}}
-function curList(){for(var i=0;i<LS.lists.length;i++)if(LS.lists[i].id===LS.cur)return LS.lists[i];LS.cur=LS.lists[0].id;return LS.lists[0]}
-FAV=curList().rows;
+var LS={cur:'',lists:[]},FAV={};
+try{var _l=JSON.parse(localStorage.getItem('tw-icope-lists')||'null');if(_l&&_l.lists)LS=_l}catch(e){}
+try{FAV=JSON.parse(localStorage.getItem('tw-icope-fav')||'{}')||{}}catch(e){}
+if(LS.v!==2){var _a=LS.lists.filter(function(l){return l.id==='a'&&l.name==='我的最愛'})[0];if(_a){FAV=_a.rows;LS.lists=LS.lists.filter(function(l){return l!==_a})}LS.v=2;if(!LS.lists.some(function(l){return l.id===LS.cur}))LS.cur=LS.lists.length?LS.lists[0].id:'';try{localStorage.setItem('tw-icope-fav',JSON.stringify(FAV));localStorage.setItem('tw-icope-lists',JSON.stringify(LS))}catch(e){}}
+function curList(){for(var i=0;i<LS.lists.length;i++)if(LS.lists[i].id===LS.cur)return LS.lists[i];if(LS.lists.length){LS.cur=LS.lists[0].id;return LS.lists[0]}return null}
+function REF(){var l=curList();return l?l.rows:{}}
+function refRows(){var r=REF();return Object.keys(r).map(function(k){return r[k]})}
 function hash(t){var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return ('000000'+(h>>>0).toString(36)).slice(-7)}
 function rid(o){return CM[o.c].file.replace(/\D/g,'')+hash(o.n+'|'+o.d)}
 function shareURL(rows){return location.origin+location.pathname+'?s='+rows.map(rid).join('.')+'&openExternalBrowser=1'}
 var INLINE=/\bLine\//i.test(navigator.userAgent);
 function fid(o){return o.c+'|'+o.n+'|'+o.d}
-function saveFav(){try{localStorage.setItem('tw-icope-lists',JSON.stringify(LS))}catch(e){}whoRender()}
+function saveFav(){try{localStorage.setItem('tw-icope-fav',JSON.stringify(FAV));localStorage.setItem('tw-icope-lists',JSON.stringify(LS))}catch(e){}whoRender()}
 function favRows(){return Object.keys(FAV).map(function(k){return FAV[k]})}
 function wide(o){return /全縣|全市|全區|各鄉|各區|不分/.test(o.t)||o.t===o.c}
 function inTown(o,t){if(!t)return true;if(o.t===t)return true;if(wide(o))return true;return o.t.indexOf(t)>-1||(o.t.length>6&&o.t.indexOf(t.slice(0,2))>-1)}
@@ -32,23 +34,23 @@ function match(o,skip){
   if(st.q){var hay=(o.n+o.c+o.t+o.p+o.s+o.ad+o.k.join('')+o.f.join('')+(o.g?'公部門':'')+(o.m?'醫療':'非醫療')).toLowerCase();if(!st.q.toLowerCase().split(/\s+/).every(function(w){return hay.indexOf(w)>-1}))return false}
   return true}
 function chip(lab,n,on,cls){return '<button class="chip '+(cls||'')+'" aria-pressed="'+(on?'true':'false')+'" data-v="'+esc(lab)+'">'+esc(lab)+(n!=null?'<small>'+n+'</small>':'')+'</button>'}
-function pool(){return st.fav?favRows():DATA}
+function pool(){return st.fav==='fav'?favRows():st.fav==='ref'?refRows():DATA}
 function bars(el,list,attr,cur){var mx=1;list.forEach(function(r){mx=Math.max(mx,r[1]+r[2])});
   el.innerHTML=list.map(function(r){var on=attr==='d'?!!st.dims[r[0]]:cur===r[0];return '<button class="brow" data-'+attr+'="'+esc(r[0])+'" aria-pressed="'+on+'" title="'+esc(r[0])+'：醫療 '+r[1]+'、非醫療 '+r[2]+'"><span class="t">'+esc(r[0])+'</span><span class="trk"><i class="a" style="width:'+(r[1]/mx*100)+'%"></i><i class="b" style="width:'+(r[2]/mx*100)+'%"></i></span><span class="v">'+(r[1]+r[2])+'</span></button>'}).join('')}
 function srcOf(o){var c=CM[o.c];return c&&c.src[o.src]?c.src[o.src]:null}
-function card(o,i){var f=!!FAV[fid(o)],s=srcOf(o),multi=o.t.length>8;
-  return '<article class="card'+(o.m?' med':'')+'"><button class="star" data-f="'+i+'" aria-pressed="'+f+'" aria-label="'+(f?'移出':'加入')+'這位對象的轉介清單：'+esc(o.n)+'">'+(f?'★':'☆')+'</button><div class="meta">'+(o.g?'<span class="tag g">公部門</span>':'')+'<span class="tag town">'+esc((st.county==='ALL'||st.fav?o.c+' ':'')+(multi?'跨區':o.t))+'</span>'+o.k.map(function(k){return '<span class="tag k">'+esc(k)+'</span>'}).join('')+(o.a?'<span class="tag">各項都可先問</span>':o.f.map(function(x){return '<span class="tag">'+x+'</span>'}).join(''))+'</div><h3>'+esc(o.n)+'</h3>'+(o.s?'<p class="svc">'+esc(o.s)+'</p>':'')+(o.ad?'<p class="addr">'+esc(o.ad)+'　<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.ad)+'" target="_blank" rel="noopener">地圖</a></p>':'')+((o.h||multi)?'<p class="hrs">'+esc(o.h)+(multi?'　服務範圍：'+esc(o.t):'')+'</p>':'')+(o.u?'<p class="unv">這一筆是從圖片判讀的，還沒有複核，請先去電確認。</p>':'')+(s?'<p class="srcl">來源：'+esc(s.title)+(s.date?'（'+esc(s.date)+'）':'')+'</p>':'')+'<div class="callrow"><a class="call" href="tel:'+esc(o.d)+'">'+esc(o.p)+(o.pn?'<small>'+esc(o.pn)+'</small>':'')+'</a><button class="qrb" data-i="'+i+'" aria-label="顯示 '+esc(o.n)+' 的存通訊錄 QR code">QR</button></div></article>'}
+function card(o,i){var f=!!FAV[fid(o)],r=!!REF()[fid(o)],s=srcOf(o),multi=o.t.length>8;
+  return '<article class="card'+(o.m?' med':'')+'"><button class="star" data-f="'+i+'" aria-pressed="'+f+'" aria-label="'+(f?'移出':'加入')+'我的最愛：'+esc(o.n)+'">'+(f?'★':'☆')+'</button><div class="meta">'+(o.g?'<span class="tag g">公部門</span>':'')+'<span class="tag town">'+esc((st.county==='ALL'||st.fav?o.c+' ':'')+(multi?'跨區':o.t))+'</span>'+o.k.map(function(k){return '<span class="tag k">'+esc(k)+'</span>'}).join('')+(o.a?'<span class="tag">各項都可先問</span>':o.f.map(function(x){return '<span class="tag">'+x+'</span>'}).join(''))+'</div><h3>'+esc(o.n)+'</h3>'+(o.s?'<p class="svc">'+esc(o.s)+'</p>':'')+(o.ad?'<p class="addr">'+esc(o.ad)+'　<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.ad)+'" target="_blank" rel="noopener">地圖</a></p>':'')+((o.h||multi)?'<p class="hrs">'+esc(o.h)+(multi?'　服務範圍：'+esc(o.t):'')+'</p>':'')+(o.u?'<p class="unv">這一筆是從圖片判讀的，還沒有複核，請先去電確認。</p>':'')+(s?'<p class="srcl">來源：'+esc(s.title)+(s.date?'（'+esc(s.date)+'）':'')+'</p>':'')+'<div class="callrow"><a class="call" href="tel:'+esc(o.d)+'">'+esc(o.p)+(o.pn?'<small>'+esc(o.pn)+'</small>':'')+'</a><button class="refb" data-r="'+i+'" aria-pressed="'+r+'" title="'+(r?'從「'+esc(curList().name)+'」的轉介移除':'加入'+(curList()?'「'+esc(curList().name)+'」':'')+'的轉介')+'">'+(r?'✓ 已轉介':'＋ 轉介')+'</button><button class="qrb" data-i="'+i+'" aria-label="顯示 '+esc(o.n)+' 的存通訊錄 QR code">QR</button></div></article>'}
 var SHOWN=[];
 function render(){
   var src=pool(),rows=src.filter(function(o){return match(o)}),all=st.county==='ALL';
   $('#count').textContent=rows.length;
-  var c=[all?'全台灣':st.county];if(st.town)c.push(st.town);Object.keys(st.dims).forEach(function(d){c.push(d)});if(st.fav)c.push('「'+curList().name+'」選的單位');if(st.gov)c.push('公部門');if(st.med===1)c.push('醫療');if(st.med===0)c.push('非醫療');Object.keys(st.kinds).forEach(function(k){c.push(k)});if(st.q)c.push('「'+st.q+'」');
+  var c=[all?'全台灣':st.county];if(st.town)c.push(st.town);Object.keys(st.dims).forEach(function(d){c.push(d)});if(st.fav==='fav')c.push('我的最愛');if(st.fav==='ref')c.push('「'+(curList()?curList().name:'')+'」的轉介');if(st.gov)c.push('公部門');if(st.med===1)c.push('醫療');if(st.med===0)c.push('非醫療');Object.keys(st.kinds).forEach(function(k){c.push(k)});if(st.q)c.push('「'+st.q+'」');
   $('#cond').textContent=c.join('、');
   $('#towns').hidden=all||st.fav||!TOWNS.length;
   $('#towns').innerHTML='<span class="lab">鄉鎮市區</span>'+chip('全部',null,!st.town)+TOWNS.map(function(t){return chip(t,null,st.town===t)}).join('');
   $('#dims').innerHTML='<span class="lab">哪一項異常</span>'+DIMS.map(function(d){return chip(d,src.filter(function(o){return match(o,'dim')&&(o.a||o.f.indexOf(d)>-1)}).length,st.dims[d])}).join('');
   var have={};src.forEach(function(o){o.k.forEach(function(k){have[k]=1})});
-  $('#kinds').innerHTML='<span class="lab">類別</span>'+'<button class="chip fav" aria-pressed="'+(st.fav?'true':'false')+'" data-v="我的最愛">只看選的<small>'+Object.keys(FAV).length+'</small></button>'+chip('公部門',null,st.gov,'gov')+chip('醫療',null,st.med===1,'med')+chip('非醫療',null,st.med===0,'non')+KINDS.filter(function(k){return have[k]}).map(function(k){return chip(k,null,st.kinds[k],MEDK[k]?'med':'non')}).join('');
+  $('#kinds').innerHTML='<span class="lab">類別</span>'+'<button class="chip fav" aria-pressed="'+(st.fav==='fav')+'" data-v="我的最愛">★ 我的最愛<small>'+Object.keys(FAV).length+'</small></button>'+(curList()?'<button class="chip ref" aria-pressed="'+(st.fav==='ref')+'" data-v="轉介">轉介：'+esc(curList().name)+'<small>'+Object.keys(REF()).length+'</small></button>':'')+chip('公部門',null,st.gov,'gov')+chip('醫療',null,st.med===1,'med')+chip('非醫療',null,st.med===0,'non')+KINDS.filter(function(k){return have[k]}).map(function(k){return chip(k,null,st.kinds[k],MEDK[k]?'med':'non')}).join('');
   // charts
   var base=src.filter(function(o){return match(o,'town')}),keyf=all||st.fav?function(o){return o.c}:function(o){return o.t},names=all||st.fav?ALLC:TOWNS,cnt={};
   base.forEach(function(o){var k=keyf(o);(cnt[k]=cnt[k]||[0,0])[o.m?0:1]++});
@@ -59,7 +61,7 @@ function render(){
   // list：公部門與綜合窗口排前面
   var rk=function(o){return (o.a?4:0)+(o.g?2:0)-(!o.a&&o.f.length>=6?1:0)};rows=rows.slice().sort(function(x,y){return rk(y)-rk(x)});
   SHOWN=rows.slice(0,st.limit);
-  $('#list').innerHTML=SHOWN.length?SHOWN.map(card).join(''):'<div class="empty">'+(st.fav&&!Object.keys(FAV).length?'「'+esc(curList().name)+'」還沒有選任何單位。按單位右上角的星號就會加進來，存在這支手機或這台電腦的瀏覽器裡。':'找不到符合的單位。試試少一個條件，或按「清除篩選」。')+'</div>';
+  $('#list').innerHTML=SHOWN.length?SHOWN.map(card).join(''):'<div class="empty">'+(st.fav==='fav'&&!Object.keys(FAV).length?'還沒有我的最愛。按單位右上角的星號就會加進來，存在這支手機或這台電腦的瀏覽器裡。':st.fav==='ref'&&!Object.keys(REF()).length?'「'+esc(curList()?curList().name:'')+'」還沒有轉介單位。按單位的「＋ 轉介」就會加進來。':'找不到符合的單位。試試少一個條件，或按「清除篩選」。')+'</div>';
   $('#more').parentNode.style.display=rows.length>st.limit?'flex':'none';$('#more').textContent='顯示更多（還有 '+(rows.length-st.limit)+' 個）';
   CUR=rows;mapSync()}
 
@@ -139,14 +141,14 @@ function re(){st.limit=24;render()}
 $('#q').addEventListener('input',function(e){st.q=e.target.value.trim();re()});
 $('#towns').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;st.town=b.dataset.v==='全部'?'':b.dataset.v;re()});
 $('#dims').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;var v=b.dataset.v;st.dims[v]?delete st.dims[v]:st.dims[v]=1;re()});
-$('#kinds').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;var v=b.dataset.v;if(v==='我的最愛'){st.fav=!st.fav;if(st.fav)st.town=''}else if(v==='公部門'){st.gov=!st.gov}else if(v==='醫療'){st.med=st.med===1?null:1}else if(v==='非醫療'){st.med=st.med===0?null:0}else{st.kinds[v]?delete st.kinds[v]:st.kinds[v]=1}re()});
+$('#kinds').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;var v=b.dataset.v;if(v==='我的最愛'||v==='轉介'){var m=v==='我的最愛'?'fav':'ref';st.fav=st.fav===m?false:m;if(st.fav)st.town=''}else if(v==='公部門'){st.gov=!st.gov}else if(v==='醫療'){st.med=st.med===1?null:1}else if(v==='非醫療'){st.med=st.med===0?null:0}else{st.kinds[v]?delete st.kinds[v]:st.kinds[v]=1}re()});
 $('#cTown').addEventListener('click',function(e){var b=e.target.closest('.brow');if(!b)return;var v=b.dataset.t;if(st.county==='ALL'||st.fav){st.fav=false;show(v);return}st.town=st.town===v?'':v;re()});
 $('#cDim').addEventListener('click',function(e){var b=e.target.closest('.brow');if(!b)return;var v=b.dataset.d;st.dims[v]?delete st.dims[v]:st.dims[v]=1;re()});
 $('#more').addEventListener('click',function(){st.limit+=48;render()});
 $('#reset').addEventListener('click',function(){var c=st.county;st=blank();st.county=c;$('#q').value='';render()});
 $('#toggleCharts').addEventListener('click',function(e){var c=$('#charts');c.hidden=!c.hidden;e.target.textContent=c.hidden?'顯示圖表':'收起圖表'});
-$('#list').addEventListener('click',function(e){var s=e.target.closest('.star');if(s){var o=SHOWN[+s.dataset.f],k=fid(o);FAV[k]?delete FAV[k]:FAV[k]=o;saveFav();render();return}var q=e.target.closest('.qrb');if(q){openQR(SHOWN[+q.dataset.i]);return}var c=e.target.closest('.card');if(c&&!e.target.closest('a'))c.classList.toggle('open')});
-function label(){return st.fav?curList().name:st.county==='ALL'?'全台':st.county}
+$('#list').addEventListener('click',function(e){var s=e.target.closest('.star');if(s){var o=SHOWN[+s.dataset.f],k=fid(o);FAV[k]?delete FAV[k]:FAV[k]=o;saveFav();render();return}var rb=e.target.closest('.refb');if(rb){var o2=SHOWN[+rb.dataset.r];if(!curList()){PEND=o2;whoAsk(false);return}var R=REF(),k2=fid(o2);R[k2]?delete R[k2]:R[k2]=o2;saveFav();render();return}var q=e.target.closest('.qrb');if(q){openQR(SHOWN[+q.dataset.i]);return}var c=e.target.closest('.card');if(c&&!e.target.closest('a'))c.classList.toggle('open')});
+function label(){return st.fav==='fav'?'我的最愛':st.fav==='ref'?curList().name:st.county==='ALL'?'全台':st.county}
 $('#csv').addEventListener('click',function(){var L=[['縣市','單位名稱','鄉鎮市區','電話','電話備註','地址','類別','類型','面向','服務內容','服務時間','資料來源']].concat(CUR.map(function(o){var s=srcOf(o);return[o.c,o.n,o.t,o.p,o.pn,o.ad,o.m?'醫療':'非醫療',o.k.join('、'),o.f.join('、'),o.s,o.h,s?s.title:'']}));
   var t='﻿'+L.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=label()+'_ICOPE轉介資源.csv';a.click()});
 // QR
@@ -173,7 +175,8 @@ $('#dlg').addEventListener('click',function(e){if(e.target===this)this.close()})
 // 轉介單
 var MK=[],mkMode='txt';
 var MKALL=[];
-function mkList(){var f=favRows();if(f.length){MKALL=f.slice(0,20);return{rows:f.slice(0,8),src:'「'+curList().name+'」選的 '+f.length+' 個單位'+(f.length>8?'（文字與單張取前 8 個，網址最多 20 個）':'')}}MKALL=CUR.slice(0,5);return{rows:CUR.slice(0,5),src:'目前清單的前 '+Math.min(5,CUR.length)+' 個（先按星號選單位，就只做你挑的）'}}
+var MKWHO='';
+function mkList(){var f=refRows(),nm=curList()?'「'+curList().name+'」的轉介':'';MKWHO=f.length?curList().name:'';if(!f.length){f=favRows();nm='我的最愛'}if(f.length){MKALL=f.slice(0,20);return{rows:f.slice(0,8),src:nm+' '+f.length+' 個單位'+(f.length>8?'（文字與單張取前 8 個，網址最多 20 個）':'')}}MKALL=CUR.slice(0,5);return{rows:CUR.slice(0,5),src:'目前清單的前 '+Math.min(5,CUR.length)+' 個（先按「＋ 轉介」或星號選單位，就只做你挑的）'}}
 function mkHead(){var cs={};MK.forEach(function(o){cs[o.c]=1});var k=Object.keys(cs);return '【'+(k.length===1?k[0]+' ':'')+'轉介資源】'}
 function mkText(){return mkHead()+'\n'+MK.map(function(o,i){return (i+1)+'. '+o.n+'\n   電話：'+o.p+(o.s?'\n   服務：'+o.s.slice(0,40):'')+(o.ad?'\n   地址：'+o.ad:'')+(o.h?'\n   時間：'+o.h:'')}).join('\n')+'\n\n打電話前，請先確認服務時間。'}
 function mkShort(){return mkHead()+'\n'+MK.map(function(o,i){return (i+1)+'. '+o.n+'\n   電話：'+o.p}).join('\n')+'\n打電話前請先確認服務時間。'}
@@ -212,7 +215,7 @@ function sheetPages(){var pages=[],W=A4.w-A4.m*2,head=mkHead().replace(/[【】]
     ops.push({t:'text',x:A4.m,y:A4.h-A4.m-6,w:W,h:6,pt:10,c:'5A6070',L:['打電話前，請先確認服務時間。資料整理自各縣市衛生局與政府機關公開資料。'+(pages.length||MK.length>PER?'　第 '+(p+1)+' / '+Math.ceil(MK.length/PER)+' 頁':'')]});
     pages.push(ops)}
   return pages}
-function sheetName(){return (curList().name&&Object.keys(FAV).length?curList().name+'_':'')+mkHead().replace(/[【】\s]/g,'')}
+function sheetName(){return (MKWHO?MKWHO+'_':'')+mkHead().replace(/[【】\s]/g,'')}
 function busy(b,t){var o=b.textContent;b.disabled=true;b.textContent=t;return function(){b.disabled=false;b.textContent=o}}
 async function mkPdf(btn){var done=busy(btn,'產生中…');try{await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',function(){return window.jspdf});
   var k=8,cv=document.createElement('canvas');cv.width=A4.w*k;cv.height=A4.h*k;var g=cv.getContext('2d'),pdf=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true}),pages=sheetPages();
@@ -236,15 +239,16 @@ $('#mkDo').addEventListener('click',function(){
   else if(mkMode==='qr'){mkPrint('<h1>'+esc(mkHead().replace(/[【】]/g,''))+'</h1><p class="ps-sub">手機相機對準 QR code，會打開這幾個單位的清單，按電話就能撥號。</p><div style="width:90mm">'+$('#mkqr').innerHTML+'</div><pre style="font:inherit;white-space:pre-wrap;font-size:13pt">'+esc(MKALL.map(function(o,i){return (i+1)+'. '+o.n+'\n   電話：'+o.p}).join('\n')+'\n打電話前請先確認服務時間。')+'</pre>')}
   else{mkPrint('<h1>需要幫忙，打這幾支電話</h1><p class="ps-sub">'+esc(mkHead().replace(/[【】]/g,''))+'　手機相機對準右邊的 QR code，就能把電話存進通訊錄。</p>'+MK.map(function(o){return '<div class="ps-u"><div style="flex:1"><b>'+esc(o.n)+'</b><span class="ps-tel">'+esc(o.p)+'</span><span>'+esc(o.s.slice(0,60))+'</span><span>'+esc(o.h)+'</span></div>'+svg(vcard(o))+'</div>'}).join('')+'<p class="ps-foot">打電話前，請先確認服務時間。資料整理自各縣市衛生局與政府機關公開資料。</p>')}});
 // 轉介對象
-function whoRender(){var el=$('#whoSel');if(!el)return;el.innerHTML=LS.lists.map(function(l){return '<option value="'+l.id+'"'+(l.id===LS.cur?' selected':'')+'>'+esc(l.name)+'（'+Object.keys(l.rows).length+'）</option>'}).join('');
-  var n=Object.keys(FAV).length;$('#whoN').textContent=n?'已選 '+n+' 個單位':'按單位右上角的星號來選';$('#whoUrl').disabled=!n;$('#whoDel').disabled=LS.lists.length<2}
-function whoPick(id){LS.cur=id;FAV=curList().rows;saveFav();if(st.county)render()}
+var PEND=null;
+function whoRender(){var el=$('#whoSel');if(!el)return;var L=curList();el.innerHTML=LS.lists.length?LS.lists.map(function(l){return '<option value="'+l.id+'"'+(l.id===LS.cur?' selected':'')+'>'+esc(l.name)+'（'+Object.keys(l.rows).length+'）</option>'}).join(''):'<option>還沒有對象</option>';el.disabled=!L;
+  var n=Object.keys(REF()).length;$('#whoN').textContent=!L?'先按「新增對象」，再按單位的「＋ 轉介」':n?'已加入 '+n+' 個轉介單位':'按單位的「＋ 轉介」加進來';$('#whoUrl').disabled=!n;$('#whoDel').disabled=!L;$('#whoRen').disabled=!L}
+function whoPick(id){LS.cur=id;if(st.fav==='ref'&&!curList())st.fav=false;saveFav();if(st.county)render()}
 var whoEdit=null;
-function whoAsk(edit){whoEdit=edit;$('#whoH').textContent=edit?'改名稱':'新增對象';$('#whoName').value=edit?curList().name:'';$('#whoDlg').showModal();$('#whoName').focus()}
+function whoAsk(edit){whoEdit=edit;$('#whoH').textContent=edit?'改名稱':'新增對象';$('#whoName').value=edit&&curList()?curList().name:'';$('#whoDlg').showModal();$('#whoName').focus()}
 $('#whoSel').addEventListener('change',function(e){whoPick(e.target.value)});
-$('#whoNew').addEventListener('click',function(){whoAsk(false)});$('#whoRen').addEventListener('click',function(){whoAsk(true)});
-$('#whoDel').addEventListener('click',function(){if(LS.lists.length<2)return;var l=curList();if(!confirm('刪除「'+l.name+'」和它選的 '+Object.keys(l.rows).length+' 個單位？刪掉就拿不回來。'))return;LS.lists=LS.lists.filter(function(x){return x!==l});whoPick(LS.lists[0].id)});
-$('#whoForm').addEventListener('submit',function(e){e.preventDefault();var v=$('#whoName').value.trim().slice(0,20);if(!v)return;if(whoEdit){curList().name=v;saveFav();if(st.county)render()}else{var id='l'+Date.now().toString(36);LS.lists.push({id:id,name:v,rows:{}});whoPick(id)}$('#whoDlg').close()});
+$('#whoNew').addEventListener('click',function(){PEND=null;whoAsk(false)});$('#whoRen').addEventListener('click',function(){whoAsk(true)});
+$('#whoDel').addEventListener('click',function(){var l=curList();if(!l)return;if(!confirm('刪除「'+l.name+'」和它的 '+Object.keys(l.rows).length+' 個轉介單位？刪掉就拿不回來。我的最愛不受影響。'))return;LS.lists=LS.lists.filter(function(x){return x!==l});whoPick(LS.lists.length?LS.lists[0].id:'')});
+$('#whoForm').addEventListener('submit',function(e){e.preventDefault();var v=$('#whoName').value.trim().slice(0,20);if(!v)return;if(whoEdit){curList().name=v;saveFav();if(st.county)render()}else{var id='l'+Date.now().toString(36);LS.lists.push({id:id,name:v,rows:{}});if(PEND){LS.lists[LS.lists.length-1].rows[fid(PEND)]=PEND;PEND=null}whoPick(id)}$('#whoDlg').close()});
 $('#whoCancel').addEventListener('click',function(){$('#whoDlg').close()});
 // 給長者看的分享頁
 var SH=[];
