@@ -165,11 +165,28 @@ body[data-mode=county] h1,body[data-mode=all] h1{font-size:26px;margin:2px 0}
 #srcList li{margin-bottom:4px}
 [hidden]{display:none!important}
 @media (max-width:820px){.cgrid{grid-template-columns:repeat(2,1fr)}.cbtn b{font-size:19px}}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;margin:0 0 14px}
+.who>b{font-size:15.5px}.who select{height:42px;border:1.5px solid var(--ink);border-radius:10px;padding:0 10px;font-size:16px;font-weight:700;background:#fff;max-width:100%}
+.who #whoN{color:var(--muted);font-size:14.5px;margin-left:auto}.who .btn:disabled{opacity:.4;cursor:default}
+#whoDlg{max-width:min(460px,92vw);width:460px;padding:22px}#whoDlg h3{margin:0;font-size:22px}
+body[data-mode=share] .top .eyebrow,body[data-mode=share] .lede,body[data-mode=share] footer ul,body[data-mode=share] #srcTitle{display:none}
+body[data-mode=share] .top h1{font-size:clamp(30px,7vw,44px)}
+#share{max-width:760px;padding-bottom:30px}.shlede{font-size:clamp(19px,4.6vw,23px);line-height:1.6;margin:0 0 16px}
+.sh{border:2px solid var(--ink);border-radius:18px;background:#fff;padding:18px 18px 16px;margin:0 0 16px}
+.shn{display:flex;gap:12px;align-items:flex-start}.shn i{flex:none;width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-weight:900;font-size:21px;display:grid;place-items:center}
+.shn h2{margin:2px 0 0;font-size:clamp(23px,5.6vw,28px);line-height:1.3}
+.shs{font-size:clamp(17px,4.2vw,19px);line-height:1.6;margin:10px 0 0}.shh{font-size:clamp(16px,4vw,18px);color:var(--muted);margin:6px 0 0;line-height:1.5}
+.shcall{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--ink);color:#fff;text-decoration:none;border-radius:14px;padding:12px 10px;margin:14px 0 0;font-size:clamp(28px,7.6vw,38px);font-weight:900;letter-spacing:.02em;overflow-wrap:anywhere;text-align:center}
+.shcall small{font-size:15px;font-weight:700;letter-spacing:0;opacity:.85}
+.shrow{display:flex;gap:10px;margin-top:10px}.shrow .btn{flex:1;justify-content:center;min-height:52px;font-size:18px}
+.shfoot{display:flex;gap:10px;flex-wrap:wrap}.shfoot .btn{min-height:52px;font-size:17px}
+@media (max-width:820px){.who #whoN{margin-left:0;width:100%}.who #whoUrl{width:100%;justify-content:center}}
+@media print{.who{display:none}}
 </style></head>
 <body data-mode="home">
 <header class="top"><div class="wrap">
   <div class="eyebrow"><i></i>全台 22 縣市　長者功能評估 ICOPE</div>
-  <h1>轉介資源資料庫</h1>
+  <h1 id="h1">轉介資源資料庫</h1>
   <p class="lede" id="lede">評估出異常之後，要轉給誰、電話幾號？先選<b>縣市</b>，再選<b>鄉鎮市區</b>和<b>哪一項異常</b>，就能找到可以轉介的<b>醫療</b>與<b>非醫療</b>單位。按電話直接撥號，按「QR」放大給長輩或家屬掃。全台共 <b id="total"></b> 個單位，整理自各縣市衛生局與政府機關的公開資料，<b>轉介前請先去電確認</b>。</p>
 </div></header>
 
@@ -204,6 +221,13 @@ body[data-mode=county] h1,body[data-mode=all] h1{font-size:26px;margin:2px 0}
   </div>
 </section>
 
+<section class="wrap" id="share" hidden>
+  <p class="shlede">這幾個單位可以幫您的忙。<b>按黑色的大按鈕就能打電話</b>，打之前請先看服務時間。</p>
+  <p class="note" id="shMiss" hidden></p>
+  <div id="shList"><div class="loading">資料載入中</div></div>
+  <div class="shfoot"><button class="btn pri" id="shAll">全部存進通訊錄</button><a class="btn" href="./">查其他轉介資源</a></div>
+</section>
+
 <div id="app" hidden>
 <div class="bar"><div class="wrap">
   <div class="search">
@@ -217,6 +241,7 @@ body[data-mode=county] h1,body[data-mode=all] h1{font-size:26px;margin:2px 0}
 <main class="wrap">
   <div class="status"><div><button class="back" id="back">‹ 換縣市</button>　<b id="count"></b> 個單位　<span id="cond" style="color:var(--muted);font-size:14.5px"></span></div>
     <div class="acts"><button class="btn" id="reset">清除篩選</button><button class="btn" id="toggleCharts">收起圖表</button><button class="btn pri" id="mkBtn">做成轉介單</button><button class="btn" id="csv">下載這份清單 CSV</button></div></div>
+  <div class="who"><b>轉介對象</b><select id="whoSel" aria-label="轉介對象"></select><button class="btn" id="whoNew">新增對象</button><button class="btn" id="whoRen">改名稱</button><button class="btn" id="whoDel">刪除</button><span id="whoN"></span><button class="btn pri" id="whoUrl">產生給長者的網址</button></div>
   <p class="note" id="covNote" hidden></p>
   <section class="charts" id="charts">
     <div class="chart"><h2><span id="cTownT" style="font-size:16px;font-weight:700;color:var(--ink)">各鄉鎮市區有幾個單位</span><span>點長條可以篩選</span></h2><div class="bars cols2" id="cTown"></div>
@@ -244,8 +269,9 @@ body[data-mode=county] h1,body[data-mode=all] h1{font-size:26px;margin:2px 0}
 <dialog id="dlg"><h3 id="dName"></h3><p id="dSub"></p><div id="qrbox"></div><p class="dnum" id="dNum"></p>
   <div class="seg"><button id="mCard" aria-pressed="true">掃了存通訊錄</button><button id="mTel" aria-pressed="false">掃了撥電話</button></div>
   <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn pri" id="dSave">下載 QR 圖片</button><button class="btn" id="dClose">關閉</button></div></dialog>
+<dialog id="whoDlg"><form id="whoForm"><h3 id="whoH">新增對象</h3><p style="color:var(--muted);font-size:14.5px;margin:4px 0 12px;text-align:left">幫每位服務對象各存一份轉介清單。建議寫代號或稱呼，例如「王奶奶」「1213 上午 03」，不要寫全名和身分證號。名稱只存在這台裝置的瀏覽器裡，不會放進網址。</p><input id="whoName" maxlength="20" placeholder="對象的代號或稱呼" style="width:100%;height:50px;border:2px solid var(--ink);border-radius:12px;padding:0 14px;font-size:18px"><div style="margin-top:14px;display:flex;gap:8px;justify-content:center"><button class="btn pri" type="submit">儲存</button><button class="btn" type="button" id="whoCancel">取消</button></div></form></dialog>
 <dialog id="mk"><h3>做成轉介單，交給民眾</h3><p class="sub" id="mkSub"></p>
-  <div class="tabs"><button data-m="txt" aria-pressed="true">文字</button><button data-m="qr" aria-pressed="false">文字 QR code</button><button data-m="pdf" aria-pressed="false">PDF 單張</button><button data-m="ai" aria-pressed="false">AI 圖片提示詞</button></div>
+  <div class="tabs"><button data-m="url" aria-pressed="false">網址</button><button data-m="txt" aria-pressed="true">文字</button><button data-m="qr" aria-pressed="false">文字 QR code</button><button data-m="pdf" aria-pressed="false">PDF 單張</button><button data-m="ai" aria-pressed="false">AI 圖片提示詞</button></div>
   <div id="mkBody"></div>
   <div class="row"><button class="btn pri" id="mkDo"></button><button class="btn" id="mkClose">關閉</button><span id="mkMsg" style="font-weight:800;color:#0B6B4F"></span></div>
   <p class="tip" id="mkTip"></p></dialog>
