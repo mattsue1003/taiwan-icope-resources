@@ -16,7 +16,8 @@ function curList(){for(var i=0;i<LS.lists.length;i++)if(LS.lists[i].id===LS.cur)
 FAV=curList().rows;
 function hash(t){var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return ('000000'+(h>>>0).toString(36)).slice(-7)}
 function rid(o){return CM[o.c].file.replace(/\D/g,'')+hash(o.n+'|'+o.d)}
-function shareURL(rows){return location.origin+location.pathname+'?s='+rows.map(rid).join('.')}
+function shareURL(rows){return location.origin+location.pathname+'?s='+rows.map(rid).join('.')+'&openExternalBrowser=1'}
+var INLINE=/\bLine\//i.test(navigator.userAgent);
 function fid(o){return o.c+'|'+o.n+'|'+o.d}
 function saveFav(){try{localStorage.setItem('tw-icope-lists',JSON.stringify(LS))}catch(e){}whoRender()}
 function favRows(){return Object.keys(FAV).map(function(k){return FAV[k]})}
@@ -258,5 +259,6 @@ function share(ids){document.body.dataset.mode='share';$('#home').hidden=true;$(
 $('#shList').addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(b){var o=SH[+b.dataset.v];vsave([o],o.n.slice(0,20))}});
 $('#shAll').addEventListener('click',function(){vsave(SH,'轉介資源')});
 init();whoRender();
-var s0=P.get('s');if(s0){var ids=s0.split('.').filter(function(x){return /^\d\d[0-9a-z]{7}$/.test(x)}).slice(0,20);share(ids)}
+var s0=P.get('s');if(s0&&INLINE&&!P.get('openExternalBrowser')){location.replace(location.pathname+'?s='+encodeURIComponent(s0)+'&openExternalBrowser=1');return}
+if(s0){$('#shLine').hidden=!INLINE;var ids=s0.split('.').filter(function(x){return /^\d\d[0-9a-z]{7}$/.test(x)}).slice(0,20);share(ids)}
 })();
