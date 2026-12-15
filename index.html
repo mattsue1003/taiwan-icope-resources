@@ -60,6 +60,9 @@ h1{font-size:clamp(28px,4.4vw,44px);line-height:1.15;margin:8px 0 6px;font-weigh
 .callrow{display:flex;gap:8px;margin-top:auto;padding-top:4px}
 .call{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:#fff;border-radius:10px;padding:10px 12px;font-family:var(--f-display);font-weight:900;font-size:18px;text-decoration:none;min-height:48px;white-space:nowrap}
 .call small{font-family:var(--f-body);font-weight:700;font-size:12.5px;opacity:.85}
+.callrow .call{flex:1 1 0;min-width:0;overflow-wrap:anywhere;flex-direction:column;gap:2px;white-space:normal;text-align:center;line-height:1.2;padding:8px 10px}
+.call small{display:block;max-width:100%;overflow-wrap:anywhere;line-height:1.35}
+.qrb{flex:none}
 .qrb{border:1.5px solid var(--ink);background:#fff;border-radius:10px;padding:0 14px;font-weight:900;cursor:pointer;min-height:48px}
 .more{display:flex;justify-content:center;margin:0 0 26px}
 .empty{border:1px dashed var(--line);border-radius:12px;padding:30px;text-align:center;color:var(--muted);grid-column:1/-1}
@@ -280,8 +283,8 @@ body[data-mode=share] .top h1{font-size:clamp(30px,7vw,44px)}
   <div class="row"><button class="btn pri" id="mkDo"></button><button class="btn" id="mkClose">關閉</button><span id="mkMsg" style="font-weight:800;color:#0B6B4F"></span></div>
   <p class="tip" id="mkTip"></p></dialog>
 <div id="sheet"></div>
-<script src="counties.js?v=202612141109"></script>
-<script src="map.js?v=202612141109"></script>
-<script src="qrcode.js?v=202612141109"></script>
-<script src="app.js?v=202612141109"></script>
+<script src="counties.js?v=202612152327"></script>
+<script src="map.js?v=202612152327"></script>
+<script src="qrcode.js?v=202612152327"></script>
+<script src="app.js?v=202612152327"></script>
 </body></html>
